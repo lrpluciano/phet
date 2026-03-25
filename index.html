@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eletro-Lab Interativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C5CE7;       /* Roxo Vibrante */
+            --secondary: #00CEC9;     /* Turquesa */
+            --accent: #FDCB6E;        /* Amarelo para Atividades */
+            --bg: #F0F2F5;            /* Fundo Gelo */
+            --card: #FFFFFF;          /* Cartões Brancos */
+            --text: #2D3436;          /* Texto Principal */
+            --text-light: #636E72;    /* Texto Secundário */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(108, 92, 231, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(0, 206, 201, 0.05) 0%, transparent 40%);
+        }
+
+        /* HEADER */
+        header { padding: 3rem 2rem 2rem; text-align: center; }
+        header h1 { 
+            font-weight: 800; font-size: 2.5rem; color: var(--primary);
+            margin-bottom: 0.5rem; letter-spacing: -1px;
+        }
+        header h1::after {
+            content: ''; display: block; width: 60px; height: 6px;
+            background: var(--secondary); border-radius: 10px;
+            margin: 8px auto 0;
+        }
+        header p { color: var(--text-light); font-size: 1rem; margin-top: 10px; }
+
+        /* NAVEGAÇÃO */
+        .nav-bar { 
+            display: flex; justify-content: center; gap: 12px; padding: 25px 20px; flex-wrap: wrap; 
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .btn-nav { 
+            padding: 12px 24px; border: none; background: white; border-radius: 50px;
+            cursor: pointer; font-weight: 600; transition: 0.3s; color: var(--text-light);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); font-size: 0.95rem;
+        }
+        .btn-nav:hover { color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(108, 92, 231, 0.15); }
+        .btn-nav.active { background: var(--primary); color: white; box-shadow: 0 6px 20px rgba(108, 92, 231, 0.35); transform: translateY(-2px); }
+
+        /* CONTAINER E GRID */
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        
+        .lab-content { display: none; animation: fadeIn 0.5s ease-out; }
+        .lab-content.active { display: block; }
+
+        /* Layout: Simulador grande à esquerda, conteúdo à direita */
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 25px; 
+        }
+        
+        @media (min-width: 992px) { 
+            .grid { 
+                grid-template-columns: 1.5fr 1fr; /* Coluna esquerda maior */
+            } 
+        }
+
+        /* CARDS */
+        .card { 
+            background: var(--card); border-radius: 24px; padding: 24px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04); transition: 0.3s;
+            border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(0,0,0,0.06); }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(to right, var(--primary), var(--secondary)); opacity: 0; transition: 0.3s;
+        }
+        .card:hover::before { opacity: 1; }
+
+        .card h3 { margin-bottom: 15px; font-size: 1.1rem; color: var(--text); display: flex; align-items: center; }
+        
+        /* Badges */
+        .badge {
+            font-size: 0.7rem; font-weight: 700; padding: 5px 10px; border-radius: 6px;
+            margin-right: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .badge.sim { background: rgba(108, 92, 231, 0.1); color: var(--primary); }
+        .badge.tut { background: rgba(0, 206, 201, 0.15); color: #00A8A5; }
+        .badge.act { background: rgba(253, 203, 110, 0.2); color: #D68910; }
+
+        /* Estilo específico do card de atividade */
+        .card-activity {
+            background: #FFFBF0; /* Fundo levemente amarelado */
+            border-color: rgba(253, 203, 110, 0.3);
+        }
+        .card-activity p { font-size: 0.95rem; line-height: 1.6; color: var(--text); margin-bottom: 15px; }
+        .card-activity ol { margin-left: 20px; color: var(--text-light); font-size: 0.9rem; }
+        .card-activity li { margin-bottom: 8px; }
+        .card-activity li::marker { font-weight: 700; color: var(--primary); }
+
+        /* VIDEOS */
+        .video-box { 
+            position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; 
+            overflow: hidden; background: #E0E0E0; box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .video-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        footer { text-align: center; padding: 50px 20px; color: var(--text-light); font-size: 0.85rem; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚡ Eletro-Lab</h1>
+    <p>Experimentos interativos de Física para o Ensino Médio</p>
+</header>
+
+<div class="nav-bar">
+    <button class="btn-nav active" onclick="tab(event, 'dc')">Circuito DC</button>
+    <button class="btn-nav" onclick="tab(event, 'ac')">Circuito AC</button>
+    <button class="btn-nav" onclick="tab(event, 'dc-v')">Lab Virtual DC</button>
+    <button class="btn-nav" onclick="tab(event, 'ac-v')">Lab Virtual AC</button>
+    <button class="btn-nav" onclick="tab(event, 'faraday')">Lei de Faraday</button>
+</div>
+
+<div class="container">
+    
+    <!-- ABA DC -->
+    <div id="dc" class="lab-content active">
+        <div class="grid">
+            <!-- Coluna Principal: Simulador -->
+            <div class="card">
+                <h3><span class="badge sim">Simulador</span> Kit para Montar Circuito DC</h3>
+                <div class="video-box">
+                    <iframe loading="lazy" allow="fullscreen" src="https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_pt_BR.html"></iframe>
+                </div>
+            </div>
+
+            <!-- Coluna Lateral: Vídeo e Atividade -->
+            <div class="sidebar">
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3><span class="badge tut">Tutorial</span> Corrente Contínua</h3>
+                    <div class="video-box">
+                        <iframe loading="lazy" src="https://www.youtube.com/embed/0_nPZ4JIt2s" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="card card-activity">
+                    <h3><span class="badge act">Atividade</span> Desafio Lei de Ohm</h3>
+                    <p>Após assistir ao vídeo, realize os passos abaixo no simulador:</p>
+                    <ol>
+                        <li>Monte um circuito simples com 1 bateria e 1 resistor.</li>
+                        <li>Use o voltímetro para medir a tensão e o amperímetro para medir a corrente.</li>
+                        <li>Dobre a tensão da bateria. A corrente dobra também? Por quê?</li>
+                        <li>Escreva suas conclusões no caderno.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA AC -->
+    <div id="ac" class="lab-content">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="badge sim">Simulador</span> Kit para Montar Circuito AC</h3>
+                <div class="video-box">
+                    <iframe loading="lazy" allow="fullscreen" src="https://phet.colorado.edu/sims/html/circuit-construction-kit-ac/latest/circuit-construction-kit-ac_pt_BR.html"></iframe>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3><span class="badge tut">Tutorial</span> Corrente Alternada</h3>
+                    <div class="video-box">
+                        <iframe loading="lazy" src="https://www.youtube.com/embed/n4_wO0K4YgQ" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="card card-activity">
+                    <h3><span class="badge act">Atividade</span> Fase e Frequência</h3>
+                    <p>Explore as diferenças entre Circuitos DC e AC:</p>
+                    <ol>
+                        <li>Adicione um capacitor ao circuito AC.</li>
+                        <li>Observe o gráfico de Tensão (V) e Corrente (I). Elas "sobem" ao mesmo tempo?</li>
+                        <li>Aumente a frequência da fonte AC. O que acontece com o brilho da lâmpada?</li>
+                        <li>Discuta com seu grupo: qual a vantagem do AC para transmitir energia a longas distâncias?</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA DC VIRTUAL -->
+    <div id="dc-v" class="lab-content">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="badge sim">Simulador</span> Kit DC - Lab Virtual</h3>
+                <div class="video-box">
+                    <iframe loading="lazy" allow="fullscreen" src="https://phet.colorado.edu/sims/html/circuit-construction-kit-dc-virtual-lab/latest/circuit-construction-kit-dc-virtual-lab_pt_BR.html"></iframe>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3><span class="badge tut">Tutorial</span> Lab Virtual DC</h3>
+                    <div class="video-box">
+                        <iframe loading="lazy" src="https://www.youtube.com/embed/9EjOmErSZKU" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="card card-activity">
+                    <h3><span class="badge act">Atividade</span> Detetive de Resistores</h3>
+                    <p>Use o laboratório virtual para resolver o mistério:</p>
+                    <ol>
+                        <li>Monte um circuito com 2 lâmpadas em série.</li>
+                        <li>Adicione um interruptor e observe o que acontece ao abrir o circuito.</li>
+                        <li>Agora, coloque as lâmpadas em paralelo. Qual brilha mais forte: série ou paralelo?</li>
+                        <li>Explique o motivo da diferença de brilho baseando-se na corrente elétrica.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA AC VIRTUAL -->
+    <div id="ac-v" class="lab-content">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="badge sim">Simulador</span> Kit AC - Lab Virtual</h3>
+                <div class="video-box">
+                    <iframe loading="lazy" allow="fullscreen" src="https://phet.colorado.edu/sims/html/circuit-construction-kit-ac-virtual-lab/latest/circuit-construction-kit-ac-virtual-lab_pt_BR.html"></iframe>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3><span class="badge tut">Tutorial</span> Lab Virtual AC</h3>
+                    <div class="video-box">
+                        <iframe loading="lazy" src="https://www.youtube.com/embed/uc1jiM0QC9o" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="card card-activity">
+                    <h3><span class="badge act">Atividade</span> Ressonância e Indutores</h3>
+                    <p>Experimento avançado de circuitos:</p>
+                    <ol>
+                        <li>Monte um circuito RLC (Resistor, Indutor, Capacitor) em série.</li>
+                        <li>Varie a frequência da fonte até encontrar o ponto onde a corrente é máxima (Ressonância).</li>
+                        <li>Anote o valor da frequência de ressonância encontrada.</li>
+                        <li>Qual componente (L ou C) "atrasa" a corrente em relação à tensão?</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA FARADAY -->
+    <div id="faraday" class="lab-content">
+        <div class="grid">
+            <div class="card">
+                <h3><span class="badge sim">Simulador</span> Lei de Faraday</h3>
+                <div class="video-box">
+                    <iframe loading="lazy" allow="fullscreen" src="https://phet.colorado.edu/sims/html/faradays-law/latest/faradays-law_pt_BR.html"></iframe>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="card" style="margin-bottom: 25px;">
+                    <h3><span class="badge tut">Tutorial</span> Indução Magnética</h3>
+                    <div class="video-box">
+                        <iframe loading="lazy" src="https://www.youtube.com/embed/pbvQWoszogE" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <div class="card card-activity">
+                    <h3><span class="badge act">Atividade</span> Gerando Energia</h3>
+                    <p>Descubra como gerar corrente elétrica usando magnetismo:</p>
+                    <ol>
+                        <li>Mova o ímã lentamente através da bobina. Observe o medidor de voltagem.</li>
+                        <li>Agora, mova o ímã muito rapidamente. A voltagem gerada aumenta ou diminui?</li>
+                        <li>Inverta a polaridade do ímã. O que muda na direção da corrente?</li>
+                        <li>Conclusão: O que é necessário para gerar energia elétrica constante? (Dica: movimento contínuo).</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>Projeto Educacional - Física & Tecnologia &copy; 2026</p>
+</footer>
+
+<script>
+    function tab(e, id) {
+        // 1. Gerenciamento das classes
+        document.querySelectorAll('.lab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(id).classList.add('active');
+        e.currentTarget.classList.add('active');
+
+        // 2. Scroll suave para o topo do conteúdo
+        document.querySelector('.container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+</script>
+
+</body>
+</html>
